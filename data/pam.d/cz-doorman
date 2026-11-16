@@ -1,0 +1,5 @@
+#
+# PAM configuration of Cuarzo's lock screen (cz-doorman-lock): the same authentication as login.
+#
+
+auth include login
