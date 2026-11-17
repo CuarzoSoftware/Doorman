@@ -23,6 +23,7 @@ Battery Battery::Read() noexcept
     std::error_code ec;
     double now { 0.0 }, full { 0.0 };
     int capacitySum { 0 }, count { 0 };
+    bool charging { false }, discharging { false }, notCharging { false }, charged { false };
 
     for (const auto &entry : fs::directory_iterator("/sys/class/power_supply", ec))
     {
@@ -34,7 +35,10 @@ Battery Battery::Read() noexcept
 
         const std::string status { ReadLine(dir / "status") };
         battery.present = true;
-        battery.charging |= status == "Charging" || status == "Full";
+        charging    |= status == "Charging";
+        discharging |= status == "Discharging";
+        notCharging |= status == "Not charging";
+        charged     |= status == "Full";
 
         // Weighted by their capacity when known (energy or charge), else averaged
         for (const auto &[n, f] : { std::pair{ "energy_now", "energy_full" }, std::pair{ "charge_now", "charge_full" } })
@@ -62,5 +66,16 @@ Battery Battery::Read() noexcept
         battery.percent = capacitySum / count;
 
     battery.percent = std::clamp(battery.percent, 0, 100);
+
+    // Combined: any charging, else any draining, else on AC (fully charged or not charging)
+    if (charging)
+        battery.state = Charging;
+    else if (discharging)
+        battery.state = Discharging;
+    else if (notCharging) // Like UPower: fully charged once full (e.g. kept at 100 % on AC)
+        battery.state = battery.percent >= 100 ? Full : PluggedIn;
+    else if (charged)
+        battery.state = Full;
+
     return battery;
 }

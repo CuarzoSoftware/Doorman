@@ -4,7 +4,7 @@
 #include <Lock/Types.h>
 #include <CZ/AK/Nodes/AKContainer.h>
 #include <CZ/AK/Nodes/AKText.h>
-#include <CZ/AK/Nodes/AKFontIcon.h>
+#include <CZ/AK/Nodes/AKImageFrame.h>
 #include <CZ/Core/CZTimer.h>
 
 /**
@@ -25,7 +25,8 @@ private:
     AKText m_clock { "", this };
     AKContainer m_battery { YGFlexDirectionRow, false, this };
     AKText m_batteryText { "", &m_battery };
-    AKFontIcon m_batteryIcon { "battery_full", UInt32(LOCK_TOPBAR_ICON_SIZE), &m_battery };
+    AKImageFrame m_batteryIcon { &m_battery }; // Firmament's battery icons (see updateBattery())
+    std::string m_batteryIconName;
     CZTimer m_clockTimer, m_batteryTimer;
 };
 

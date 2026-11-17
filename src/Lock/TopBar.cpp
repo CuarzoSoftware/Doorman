@@ -1,5 +1,8 @@
 #include <Lock/TopBar.h>
 #include <Common/Battery.h>
+#include <CZ/AssetBroker/ABCore.h>
+#include <CZ/AssetBroker/ABIconKey.h>
+#include <cmath>
 #include <algorithm>
 #include <cctype>
 #include <clocale>
@@ -52,6 +55,37 @@ static std::string ClockText() noexcept
     return weekday + " " + month + " " + day + " " + hour;
 }
 
+// Firmament's battery icons (Status::applyBattery()), from the same themes (DEFAULT_ICON_THEME,
+// FALLBACK_ICON_THEME in its Types.h): keep in sync
+static std::string BatteryIconName(const Battery &battery) noexcept
+{
+    // battery-level-{0..100}[-charging|-charged|-plugged-in]-symbolic
+    const int level { std::clamp(int(std::lround(battery.percent / 10.0)) * 10, 0, 100) };
+    std::string suffix;
+
+    if (battery.state == Battery::Charging)                      suffix = "-charging";
+    else if (battery.state == Battery::Full && level == 100)     suffix = "-charged";
+    else if (battery.state == Battery::Full ||
+             battery.state == Battery::PluggedIn)                 suffix = "-plugged-in";
+
+    return "battery-level-" + std::to_string(level) + suffix + "-symbolic";
+}
+
+static std::shared_ptr<RImage> LoadIcon(const std::string &name) noexcept
+{
+    auto ab { ABCore::GetOrMake() };
+
+    if (!ab)
+        return {};
+
+    // Rasterized for up to 3x screens (shrunk to fit, see SizeMode::Contain)
+    ABIconKey key;
+    key.names = { name };
+    key.size = LOCK_TOPBAR_ICON_SIZE * 3;
+    key.themes = { "WhiteSur-light", "WhiteSur", "" };
+    return ab->icon(key, { key.size, key.size });
+}
+
 TopBar::TopBar(AKNode *parent) noexcept :
     AKContainer(YGFlexDirectionRow, false, parent),
     m_clockTimer([this](CZTimer*){ updateClock(); }),
@@ -86,6 +120,12 @@ TopBar::TopBar(AKNode *parent) noexcept :
     m_battery.layout().setGap(YGGutterColumn, 6.f);
     m_batteryText.setFontSize(LOCK_TOPBAR_FONT_SIZE);
     m_batteryText.setTextColor(CZAdaptiveColor(SK_ColorWHITE));
+    // Symbolic: tinted like the text
+    m_batteryIcon.layout().setWidth(LOCK_TOPBAR_ICON_SIZE);
+    m_batteryIcon.layout().setHeight(LOCK_TOPBAR_ICON_SIZE);
+    m_batteryIcon.setSizeMode(AKImageFrame::SizeMode::Contain);
+    m_batteryIcon.setAlignment(CZAlignCenter);
+    m_batteryIcon.enableReplaceImageColor(true);
     m_batteryIcon.setColor(SK_ColorWHITE);
 
     updateClock();
@@ -119,10 +159,12 @@ void TopBar::updateBattery() noexcept
 
     m_batteryText.setText(std::to_string(battery.percent) + " %");
 
-    if (battery.charging)
-        m_batteryIcon.setIconFromName("battery_charging_full");
-    else if (battery.percent >= 95)
-        m_batteryIcon.setIconFromName("battery_full");
-    else
-        m_batteryIcon.setIconFromName("battery_" + std::to_string(std::clamp(battery.percent * 7 / 100, 0, 6)) + "_bar");
+    // Only reloaded when it changes (polled)
+    if (std::string name { BatteryIconName(battery) }; name != m_batteryIconName)
+    {
+        m_batteryIconName = std::move(name);
+        auto icon { LoadIcon(m_batteryIconName) };
+        m_batteryIcon.setImage(icon);
+        m_batteryIcon.setVisible(icon != nullptr);
+    }
 }

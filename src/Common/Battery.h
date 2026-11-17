@@ -7,9 +7,18 @@ struct Battery
     /// The laptop's batteries (not devices', e.g. a mouse's), combined. present = false without one.
     static Battery Read() noexcept;
 
+    /// Like UPower's (see Firmament's Status::applyBattery()).
+    enum State
+    {
+        Discharging,
+        Charging,
+        Full,     ///< On AC, fully charged
+        PluggedIn ///< On AC, not charging (e.g. a charge threshold)
+    };
+
     bool present { false };
     int percent { 0 };
-    bool charging { false }; ///< Charging, or full and plugged in
+    State state { Discharging };
 };
 
 #endif // DOORMAN_BATTERY_H
