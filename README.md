@@ -1,5 +1,7 @@
 # Doorman
 
+> This project is part of the [Cuarzo Framework](https://github.com/CuarzoSoftware/Cuarzo). Follow the instructions there to build and install it.
+
 Cuarzo's login greeter and lock screen. Only the lock screen is implemented for now.
 
 ## cz-doorman-lock
