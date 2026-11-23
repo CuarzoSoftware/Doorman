@@ -134,18 +134,21 @@ std::shared_ptr<RImage> Images::Load(const fs::path &path, SkISize area, Fit fit
 
 std::shared_ptr<RImage> Images::Circle(int size) noexcept
 {
-    auto surface { RSurface::Make(SkISize::Make(size, size), 1, true) };
+    const RDRMFormat *format { TextureFormat() };
+    size = std::max(size, 1);
 
-    if (!surface)
+    if (!format)
+        return {};
+
+    // Drawn on the CPU (antialiased whatever the GPU context does), at the size it's shown at: a
+    // larger one scaled down without mipmaps loses its antialiasing
+    SkBitmap bitmap;
+
+    if (!bitmap.tryAllocPixels(SkImageInfo::Make(size, size, kRGBA_8888_SkColorType, kPremul_SkAlphaType)))
         return {};
 
     {
-        auto pass { surface->beginPass(RPassCap_SkCanvas) };
-
-        if (!pass)
-            return {};
-
-        SkCanvas &c { *pass->getCanvas() };
+        SkCanvas c { bitmap };
         c.clear(SK_ColorTRANSPARENT);
         SkPaint paint;
         paint.setAntiAlias(true);
@@ -153,5 +156,10 @@ std::shared_ptr<RImage> Images::Circle(int size) noexcept
         c.drawCircle(size / 2.f, size / 2.f, size / 2.f, paint);
     }
 
-    return surface->image();
+    RPixelBufferInfo info {};
+    info.pixels = static_cast<UInt8*>(bitmap.getPixels());
+    info.stride = UInt32(bitmap.rowBytes());
+    info.format = format->format();
+    info.size = SkISize::Make(size, size);
+    return RImage::MakeFromPixels(info, *format);
 }

@@ -21,7 +21,8 @@ namespace Images
      */
     std::shared_ptr<CZ::RImage> Load(const std::filesystem::path &path, SkISize area, Fit fit) noexcept;
 
-    /// A circle (white, antialiased, on transparent) of @p size pixels: e.g. an AKImage mask.
+    /// A circle (white, antialiased, on transparent) of @p size pixels: e.g. an AKImage mask, made at
+    /// the size it's drawn at.
     std::shared_ptr<CZ::RImage> Circle(int size) noexcept;
 }
 

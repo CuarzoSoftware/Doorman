@@ -50,6 +50,7 @@ int Lock::run() noexcept
         if (state == MSessionLockManager::Locked)
         {
             Log(CZInfo, CZLN, "Session locked");
+            m_media.silence(); // Nothing keeps playing behind the lock
             animateTo(1.f, LOCK_SHOW_MS, [](SkScalar t){ return SkScalar(CZEase::OutCubic(t)); }, nullptr);
         }
     });
@@ -255,6 +256,7 @@ void Lock::authenticated(bool ok) noexcept
     Log(CZInfo, CZLN, "Unlocking");
     m_unlocking = true;
     animateTo(0.f, LOCK_HIDE_MS, [](SkScalar t){ return SkScalar(CZEase::InOutCubic(t)); }, [this]{
+        m_media.restore(); // Their streams unmuted (paused players stay paused)
         m_manager->unlock();
         wl_display_roundtrip(m_marco->wl.display);
         quit(0);
@@ -277,6 +279,7 @@ void Lock::clearPassword() noexcept
 
 void Lock::quit(int code) noexcept
 {
+    m_media.restore();
     m_exitCode = code;
     m_quit = true;
 }

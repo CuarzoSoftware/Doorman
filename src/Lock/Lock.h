@@ -5,6 +5,7 @@
 #include <Common/User.h>
 #include <Common/DeskBackground.h>
 #include <Common/Authenticator.h>
+#include <Common/Media.h>
 #include <CZ/Marco/MApp.h>
 #include <CZ/Core/CZObject.h>
 #include <CZ/Core/CZSignal.h>
@@ -76,6 +77,7 @@ private:
     std::vector<std::unique_ptr<LockSurface>> m_surfaces;
 
     Authenticator m_auth;
+    Media m_media; // Silences the session while locked
     std::string m_password;
     size_t m_passwordLength { 0 }; // Characters (code points)
     bool m_unlocking { false };

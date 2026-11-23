@@ -27,7 +27,6 @@ LoginForm::LoginForm(Lock &lock, AKNode *parent) noexcept :
     m_avatar.setInputRegion(&empty);
     m_avatar.layout().setWidth(LOCK_AVATAR_SIZE);
     m_avatar.layout().setHeight(LOCK_AVATAR_SIZE);
-    m_avatar.setMask(Images::Circle(256));
 
     if (auto image { lock.avatar() })
     {
@@ -61,6 +60,18 @@ LoginForm::LoginForm(Lock &lock, AKNode *parent) noexcept :
     lock.onPasswordChanged.subscribe(this, [this]{ field.setLength(m_lock.passwordLength()); });
     lock.onBusyChanged.subscribe(this, [this]{ field.setBusy(m_lock.busy()); });
     lock.onWrongPassword.subscribe(this, [this]{ field.shake(); });
+}
+
+void LoginForm::onSceneBegin()
+{
+    AKContainer::onSceneBegin();
+    const Int32 pixels { LOCK_AVATAR_SIZE * std::max(1, scale()) };
+
+    if (pixels != m_maskSize && m_avatar.visible())
+    {
+        m_maskSize = pixels;
+        m_avatar.setMask(Images::Circle(pixels));
+    }
 }
 
 void LoginForm::setFormOpacity(SkScalar opacity) noexcept

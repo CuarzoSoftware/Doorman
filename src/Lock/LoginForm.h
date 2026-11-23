@@ -23,8 +23,13 @@ public:
 
     PasswordField field { nullptr };
 
+protected:
+    /// The picture's circle mask at the size it's drawn at (see Images::Circle()).
+    void onSceneBegin() override;
+
 private:
     Lock &m_lock;
+    Int32 m_maskSize { 0 }; // Pixels
     AKRoundSolidColor m_frame;     // The white ring around the picture
     AKBackgroundBoxShadowEffect m_frameShadow { 18.f, { 0, 2 }, 0x73000000, false, &m_frame };
     AKImage m_avatar { &m_frame };
