@@ -14,11 +14,9 @@ LockSurface::LockSurface(Lock &lock, MScreen &screen) noexcept :
     layout().setJustifyContent(YGJustifyCenter);
     layout().setAlignItems(YGAlignCenter);
 
-    const SkRegion empty;
-
     for (AKNode *node : std::initializer_list<AKNode*>{ &background, &dim })
     {
-        node->setInputRegion(&empty);
+        node->setPassive();
         node->layout().setPositionType(YGPositionTypeAbsolute);
         node->layout().setPosition(YGEdgeLeft, 0.f);
         node->layout().setPosition(YGEdgeTop, 0.f);

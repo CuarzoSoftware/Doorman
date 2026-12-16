@@ -1,7 +1,8 @@
 #ifndef DOORMAN_PASSWORDFIELD_H
 #define DOORMAN_PASSWORDFIELD_H
 
-#include <Lock/Spinner.h>
+#include <Lock/Types.h>
+#include <CZ/AK/Nodes/AKActivityIndicator.h>
 #include <CZ/AK/Nodes/AKRoundSolidColor.h>
 #include <CZ/AK/Nodes/AKContainer.h>
 #include <CZ/AK/Nodes/AKSolidColor.h>
@@ -36,7 +37,7 @@ private:
     AKText m_placeholder { "Enter Password", &m_row };
     AKText m_dots { "", &m_row };
     AKSolidColor m_caret { CZAdaptiveColor(SK_ColorWHITE), &m_row };
-    Spinner m_spinner { LOCK_SPINNER_SIZE, this };
+    AKActivityIndicator m_spinner { LOCK_SPINNER_SIZE, this };
     CZTimer m_blink;
     CZLinearAnimation m_shake;
     size_t m_length { 0 };

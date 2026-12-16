@@ -10,21 +10,20 @@ LoginForm::LoginForm(Lock &lock, AKNode *parent) noexcept :
     m_frame(SK_ColorWHITE, CZBorderRadius::Make(LOCK_AVATAR_SIZE / 2 + LOCK_AVATAR_BORDER), this),
     m_avatarIcon("person", UInt32(LOCK_AVATAR_SIZE * 0.6f), &m_frame)
 {
-    const SkRegion empty;
-    setInputRegion(&empty);
+    setPassive();
     layout().setAlignItems(YGAlignCenter);
     layout().setGap(YGGutterRow, 18.f);
 
     // The picture inside the ring
     const Int32 frameSize { LOCK_AVATAR_SIZE + 2 * LOCK_AVATAR_BORDER };
-    m_frame.setInputRegion(&empty);
+    m_frame.setPassive();
     m_frame.layout().setWidth(frameSize);
     m_frame.layout().setHeight(frameSize);
     m_frame.layout().setJustifyContent(YGJustifyCenter);
     m_frame.layout().setAlignItems(YGAlignCenter);
     m_frameShadow.setBorderRadius(CZBorderRadius::Make(frameSize / 2));
 
-    m_avatar.setInputRegion(&empty);
+    m_avatar.setPassive();
     m_avatar.layout().setWidth(LOCK_AVATAR_SIZE);
     m_avatar.layout().setHeight(LOCK_AVATAR_SIZE);
 
@@ -43,11 +42,11 @@ LoginForm::LoginForm(Lock &lock, AKNode *parent) noexcept :
         // A generic person over gray
         m_frame.setBackgroundColor(0xFFB8B8BD);
         m_avatar.setVisible(false);
-        m_avatarIcon.setInputRegion(&empty);
+        m_avatarIcon.setPassive();
         m_avatarIcon.setColor(SK_ColorWHITE);
     }
 
-    m_name.setInputRegion(&empty);
+    m_name.setPassive();
     m_name.setText(lock.user().realName);
     m_name.setFontSize(LOCK_NAME_FONT_SIZE);
     m_name.setFontStyle(SkFontStyle(SkFontStyle::kSemiBold_Weight, SkFontStyle::kNormal_Width, SkFontStyle::kUpright_Slant));

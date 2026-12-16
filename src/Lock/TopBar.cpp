@@ -94,10 +94,8 @@ TopBar::TopBar(AKNode *parent) noexcept :
         timer->start(LOCK_BATTERY_POLL_MS);
     })
 {
-    const SkRegion empty;
-
     for (AKNode *node : std::initializer_list<AKNode*>{ this, &m_clock, &m_battery, &m_batteryText, &m_batteryIcon })
-        node->setInputRegion(&empty);
+        node->setPassive();
 
     // Across the top of the screen, the clock centered, the battery at the right
     layout().setPositionType(YGPositionTypeAbsolute);

@@ -17,8 +17,7 @@ PasswordField::PasswordField(AKNode *parent) noexcept :
         },
         [this](CZAnimation*){ layout().setPosition(YGEdgeLeft, 0.f); })
 {
-    const SkRegion empty;
-    setInputRegion(&empty);
+    setPassive();
     layout().setWidth(LOCK_FIELD_WIDTH);
     layout().setHeight(LOCK_FIELD_HEIGHT);
     layout().setPositionType(YGPositionTypeRelative);
@@ -27,13 +26,13 @@ PasswordField::PasswordField(AKNode *parent) noexcept :
     layout().setPadding(YGEdgeHorizontal, LOCK_FIELD_HEIGHT / 2);
     enableChildrenClipping(true);
 
-    m_row.setInputRegion(&empty);
+    m_row.setPassive();
     m_row.layout().setAlignItems(YGAlignCenter);
     m_row.layout().setMaxWidth(LOCK_FIELD_WIDTH - LOCK_FIELD_HEIGHT);
 
     for (AKText *text : { &m_placeholder, &m_dots })
     {
-        text->setInputRegion(&empty);
+        text->setPassive();
         text->setFontSize(LOCK_FIELD_FONT_SIZE);
     }
 
@@ -42,12 +41,15 @@ PasswordField::PasswordField(AKNode *parent) noexcept :
     m_dots.setFontSize(LOCK_FIELD_FONT_SIZE + 2.f);
     m_dots.setVisible(false);
 
-    m_caret.setInputRegion(&empty);
+    m_caret.setPassive();
     m_caret.layout().setWidth(2);
     m_caret.layout().setHeight(18);
     m_caret.insertBefore(&m_placeholder); // Empty: before the placeholder
 
-    // At the right, vertically centered
+    // At the right, vertically centered. Only while busy (see setBusy())
+    m_spinner.setSpokeColor(SK_ColorWHITE);
+    m_spinner.setVisible(false);
+    m_spinner.stop();
     m_spinner.layout().setPositionType(YGPositionTypeAbsolute);
     m_spinner.layout().setPosition(YGEdgeRight, (LOCK_FIELD_HEIGHT - LOCK_SPINNER_SIZE) / 2.f);
     m_spinner.layout().setPosition(YGEdgeTop, (LOCK_FIELD_HEIGHT - LOCK_SPINNER_SIZE) / 2.f);
@@ -100,7 +102,12 @@ void PasswordField::setBusy(bool busy) noexcept
         return;
 
     m_busy = busy;
-    m_spinner.setSpinning(busy);
+    m_spinner.setVisible(busy);
+
+    if (busy)
+        m_spinner.start();
+    else
+        m_spinner.stop();
     updateOpacity();
 }
 
