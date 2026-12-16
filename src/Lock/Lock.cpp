@@ -4,7 +4,6 @@
 #include <Common/Log.h>
 #include <CZ/Marco/MScreen.h>
 #include <CZ/Marco/Extensions/MSessionLockManager.h>
-#include <CZ/Core/CZCore.h>
 #include <CZ/Core/CZKeymap.h>
 #include <CZ/Core/CZEase.h>
 #include <linux/input-event-codes.h>
@@ -170,8 +169,7 @@ void Lock::keyEvent(const CZKeyboardKeyEvent &e) noexcept
     if (!e.isPressed || m_unlocking || busy())
         return;
 
-    auto keymap { CZCore::Get()->keymap() };
-    const bool ctrl { keymap && (keymap->pressedKeys().contains(KEY_LEFTCTRL) || keymap->pressedKeys().contains(KEY_RIGHTCTRL)) };
+    const bool ctrl { CZKeymap::CtrlHeld() };
 
     switch (e.symbol)
     {
