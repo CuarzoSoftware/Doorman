@@ -1,75 +1,10 @@
 #include <Lock/TopBar.h>
-#include <Common/Battery.h>
 #include <CZ/AssetBroker/ABCore.h>
 #include <CZ/AssetBroker/ABIconKey.h>
-#include <cmath>
-#include <algorithm>
-#include <cctype>
-#include <clocale>
-#include <cstdlib>
+#include <CZ/Core/CZBattery.h>
+#include <CZ/Core/CZDate.h>
 #include <ctime>
 #include <string>
-
-// Like Firmament's top bar (Firmament::clockText(), keep in sync)
-static std::string ClockText() noexcept
-{
-    const time_t now { time(nullptr) };
-    tm local;
-    localtime_r(&now, &local);
-
-    // The user's LC_TIME (without changing the process locale)
-    static const locale_t loc { newlocale(LC_TIME_MASK, "", (locale_t)0) };
-    const auto format = [&local](const char *fmt) {
-        char buf[64];
-        const size_t n { loc ? strftime_l(buf, sizeof(buf), fmt, &local, loc) : strftime(buf, sizeof(buf), fmt, &local) };
-        return std::string(buf, n);
-    };
-
-    std::string weekday { format("%a") };
-    std::string month { format("%b") };
-    const std::string day { format("%-d") };
-    const std::string hour { format("%H:%M") };
-
-    // Weekday capitalized ("mar" → "Mar")
-    if (!weekday.empty() && (unsigned char)weekday[0] < 0x80)
-        weekday[0] = std::toupper((unsigned char)weekday[0]);
-
-    std::string lang;
-
-    for (const char *var : { "LC_ALL", "LC_TIME", "LANG" })
-        if (const char *v { getenv(var) }; v && v[0])
-        {
-            lang = v;
-            break;
-        }
-
-    // Spanish: day before month and the abbreviation's period ("Mar 10 nov. 11:52")
-    if (lang.starts_with("es"))
-    {
-        if (!month.empty() && month.back() != '.' && month != format("%B"))
-            month += '.';
-
-        return weekday + " " + day + " " + month + " " + hour;
-    }
-
-    return weekday + " " + month + " " + day + " " + hour;
-}
-
-// Firmament's battery icons (Status::applyBattery()), from the same themes (DEFAULT_ICON_THEME,
-// FALLBACK_ICON_THEME in its Types.h): keep in sync
-static std::string BatteryIconName(const Battery &battery) noexcept
-{
-    // battery-level-{0..100}[-charging|-charged|-plugged-in]-symbolic
-    const int level { std::clamp(int(std::lround(battery.percent / 10.0)) * 10, 0, 100) };
-    std::string suffix;
-
-    if (battery.state == Battery::Charging)                      suffix = "-charging";
-    else if (battery.state == Battery::Full && level == 100)     suffix = "-charged";
-    else if (battery.state == Battery::Full ||
-             battery.state == Battery::PluggedIn)                 suffix = "-plugged-in";
-
-    return "battery-level-" + std::to_string(level) + suffix + "-symbolic";
-}
 
 static std::shared_ptr<RImage> LoadIcon(const std::string &name) noexcept
 {
@@ -140,7 +75,7 @@ void TopBar::setBarOpacity(SkScalar opacity) noexcept
 
 void TopBar::updateClock() noexcept
 {
-    m_clock.setText(ClockText());
+    m_clock.setText(CZDate::ClockText());
 
     // Again at the next minute
     const time_t now { time(nullptr) };
@@ -149,7 +84,7 @@ void TopBar::updateClock() noexcept
 
 void TopBar::updateBattery() noexcept
 {
-    const Battery battery { Battery::Read() };
+    const CZBattery battery { CZBattery::Read() };
     m_battery.setVisible(battery.present);
 
     if (!battery.present)
@@ -158,7 +93,7 @@ void TopBar::updateBattery() noexcept
     m_batteryText.setText(std::to_string(battery.percent) + " %");
 
     // Only reloaded when it changes (polled)
-    if (std::string name { BatteryIconName(battery) }; name != m_batteryIconName)
+    if (std::string name { battery.iconName() }; name != m_batteryIconName)
     {
         m_batteryIconName = std::move(name);
         auto icon { LoadIcon(m_batteryIconName) };

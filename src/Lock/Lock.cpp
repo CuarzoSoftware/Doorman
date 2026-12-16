@@ -1,6 +1,6 @@
 #include <Lock/Lock.h>
 #include <Lock/LockSurface.h>
-#include <Common/Images.h>
+#include <CZ/AK/AKPicture.h>
 #include <Common/Log.h>
 #include <CZ/Marco/MScreen.h>
 #include <CZ/Marco/Extensions/MSessionLockManager.h>
@@ -15,7 +15,7 @@
 Lock::Lock(std::shared_ptr<MApp> marco) noexcept :
     m_marco(marco),
     m_user(User::Current()),
-    m_deskBackground(DeskBackground::Load()),
+    m_deskBackground(AKDesktopBackground::Load()),
     m_auth(m_user.name),
     m_anim(0,
         [this](CZAnimation *a){ setProgress(m_from + (m_to - m_from) * m_ease(SkScalar(a->value()))); },
@@ -86,7 +86,7 @@ std::shared_ptr<RImage> Lock::avatar() noexcept
 
         // Sharp up to 2x
         const Int32 px { LOCK_AVATAR_SIZE * 2 };
-        m_avatar = Images::Load(m_user.avatarPath(), { px, px }, Images::Fit::Cover);
+        m_avatar = AKPicture::Load(m_user.avatarPath(), { px, px }, AKPicture::Fit::Cover);
     }
 
     return m_avatar;
@@ -101,7 +101,7 @@ std::shared_ptr<RImage> Lock::backgroundImage(SkISize size) noexcept
         if (s == size)
             return image;
 
-    auto image { Images::Load(m_deskBackground.picture, size, m_deskBackground.fit) };
+    auto image { m_deskBackground.image(size) };
     m_backgrounds.emplace_back(size, image);
     return image;
 }

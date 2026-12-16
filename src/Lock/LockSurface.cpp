@@ -81,10 +81,9 @@ void LockSurface::applyBackground() noexcept
         return;
 
     m_backgroundSize = size;
-    const DeskBackground &bg { m_lock.deskBackground() };
+    const AKDesktopBackground &bg { m_lock.deskBackground() };
     background.setBackgroundColor(bg.color);
-    background.setSizeMode(bg.fit == Images::Fit::Contain ? AKBlurImage::SizeMode::Contain :
-                           bg.fit == Images::Fit::Fill ? AKBlurImage::SizeMode::Fill : AKBlurImage::SizeMode::Cover);
+    background.setSizeMode(bg.fit);
     background.setImage(m_lock.backgroundImage(size));
 }
 

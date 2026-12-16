@@ -3,7 +3,7 @@
 
 #include <Lock/Types.h>
 #include <Common/User.h>
-#include <Common/DeskBackground.h>
+#include <CZ/AK/AKDesktopBackground.h>
 #include <Common/Authenticator.h>
 #include <Common/Media.h>
 #include <CZ/Marco/MApp.h>
@@ -35,7 +35,7 @@ public:
 
     const User &user() const noexcept { return m_user; }
     std::shared_ptr<RImage> avatar() noexcept;
-    const DeskBackground &deskBackground() const noexcept { return m_deskBackground; }
+    const AKDesktopBackground &deskBackground() const noexcept { return m_deskBackground; }
 
     /// The desktop background picture for a screen of @p size pixels (nullptr: just the color).
     std::shared_ptr<RImage> backgroundImage(SkISize size) noexcept;
@@ -68,7 +68,7 @@ private:
 
     std::shared_ptr<MApp> m_marco; // First: destroyed last
     User m_user;
-    DeskBackground m_deskBackground;
+    AKDesktopBackground m_deskBackground;
     std::shared_ptr<RImage> m_avatar;
     bool m_avatarLoaded { false };
     std::vector<std::pair<SkISize, std::shared_ptr<RImage>>> m_backgrounds;
